@@ -1,0 +1,64 @@
+{
+  "title": "Korea DART filings",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "openDartApiKey": {
+      "title": "OpenDART API key",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Your own free key from https://opendart.fss.or.kr (OpenDART terms do not allow sharing keys)."
+    },
+    "companies": {
+      "title": "Companies",
+      "type": "array",
+      "editor": "stringList",
+      "description": "6-digit stock code (005930), 8-digit DART corp code, or Korean / English company name.",
+      "prefill": [
+        "005930",
+        "Hyundai Motor"
+      ]
+    },
+    "filingsDays": {
+      "title": "Filings lookback (days)",
+      "type": "integer",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 365
+    },
+    "includeFinancials": {
+      "title": "Include key financials",
+      "type": "boolean",
+      "default": true
+    },
+    "financialYear": {
+      "title": "Financial year",
+      "type": "integer",
+      "description": "Defaults to last year.",
+      "minimum": 2015
+    },
+    "financialReport": {
+      "title": "Report",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "annual",
+        "half",
+        "q1",
+        "q3"
+      ],
+      "enumTitles": [
+        "Annual",
+        "Half-year",
+        "Q1",
+        "Q3"
+      ],
+      "default": "annual"
+    }
+  },
+  "required": [
+    "openDartApiKey",
+    "companies"
+  ]
+}

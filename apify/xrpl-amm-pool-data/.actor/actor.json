@@ -1,0 +1,38 @@
+{
+  "actorSpecification": 1,
+  "name": "xrpl-amm-pool-data",
+  "title": "XRPL AMM Pool Data & LP Fee APR",
+  "version": "0.1",
+  "buildTag": "latest",
+  "description": "Reserves, price, trading fee, fee APR, volatility and expected impermanent loss for XRP Ledger AMM pools, read live from the ledger.",
+  "input": "./input_schema.json",
+  "dockerfile": "./Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "views": {
+        "overview": {
+          "title": "Pools",
+          "transformation": {
+            "fields": [
+              "pool",
+              "price_asset2_per_asset1",
+              "reserve1",
+              "reserve2",
+              "trading_fee_pct",
+              "fee_apr_7d",
+              "fee_apr_30d",
+              "price_volatility_annual",
+              "expected_impermanent_loss_annual",
+              "fees_minus_expected_il_30d",
+              "ledger_index"
+            ]
+          },
+          "display": {
+            "component": "table"
+          }
+        }
+      }
+    }
+  }
+}

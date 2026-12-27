@@ -1,0 +1,10 @@
+{
+  "actorSpecification": 1,
+  "name": "korea-dart-filings",
+  "title": "Korea Company Filings & Financials in English (OpenDART)",
+  "version": "0.1",
+  "buildTag": "latest",
+  "description": "Profile, recent DART filings with English titles, and key financials (revenue, operating income, net income, assets, equity) for Korean companies. Search by stock code, Korean or English name. Bring your own free OpenDART key.",
+  "input": "./input_schema.json",
+  "dockerfile": "./Dockerfile"
+}
