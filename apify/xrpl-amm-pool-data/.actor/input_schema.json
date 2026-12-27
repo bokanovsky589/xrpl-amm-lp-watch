@@ -46,8 +46,7 @@
       "title": "XRPL JSON-RPC server",
       "type": "string",
       "editor": "textfield",
-      "description": "Public server by default.",
-      "default": "https://xrplcluster.com/"
+      "description": "Optional. Leave empty to use the built-in server."
     }
   }
 }

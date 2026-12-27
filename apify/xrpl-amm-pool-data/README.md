@@ -18,7 +18,7 @@ Live numbers for XRP Ledger AMM pools, read straight from the ledger with `amm_i
 
 - **Preset pools**: XRP/RLUSD, XRP/USDC, XRP/BTC (Bitstamp), XRP/WETH (Axelar), XRP/EVR, XRP/SOLO (issuers identified on XRPScan).
 - **Custom pools**: any pair, written as `XRP` or `CURRENCY.rIssuer`.
-- **History days**: 0 to 90 daily snapshots (30+ gives the 30-day APR).
+- **History days**: 0 to 90 daily snapshots (30+ gives the 30-day APR). Days the server no longer keeps are skipped; `history_days_found` says how many were read.
 
 ## Pricing
 

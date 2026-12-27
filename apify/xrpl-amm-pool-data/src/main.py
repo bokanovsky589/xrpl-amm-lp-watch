@@ -1,7 +1,10 @@
 """Apify Actor entry: XRPL AMM pool data for AI agents."""
+import asyncio
+import os
+
 from apify import Actor
 
-from .xrpl_amm import DEFAULT_SERVER, PRESETS, XRP, XrplClient, analyze_pool
+from .xrpl_amm import PRESETS, XRP, XrplClient, analyze_pool
 
 MAX_POOLS = 20
 
@@ -23,7 +26,13 @@ async def main():
     async with Actor:
         inp = await Actor.get_input() or {}
         days = max(0, min(int(inp.get("historyDays", 30)), 90))
-        client = XrplClient(inp.get("serverUrl") or DEFAULT_SERVER)
+        # XRPL_RPC_URL is a secret set on the Actor. The free public servers are for non-commercial use only,
+        # so there is no built-in fallback to one of them.
+        server = inp.get("serverUrl") or os.environ.get("XRPL_RPC_URL")
+        if not server:
+            await Actor.fail(status_message="No XRPL server configured. Set serverUrl.")
+            return
+        client = XrplClient(server)
 
         pools = [(name, XRP, PRESETS[name]) for name in inp.get("presetPools", []) if name in PRESETS]
         for p in inp.get("customPools", []):
@@ -38,12 +47,12 @@ async def main():
         for name, a, b in pools:
             Actor.log.info(f"Reading {name} with {days} days of history")
             try:
-                row = analyze_pool(client, name, a, b, history_days=days)
-            except ValueError as e:  # bad asset or server error for this pool: report, do not charge
+                row = await asyncio.to_thread(analyze_pool, client, name, a, b, days)
+            except (ValueError, RuntimeError) as e:  # bad asset or server error: report, no pool-result charge
                 await Actor.push_data({"pool": name, "found": False, "error": str(e)})
                 continue
             if not row["found"]:
-                await Actor.push_data(row)  # not found: no charge
+                await Actor.push_data(row)  # not found: no pool-result charge
                 continue
             result = await Actor.push_data(row, charged_event_name="pool-result")
             if result.event_charge_limit_reached:

@@ -1,15 +1,15 @@
 """Read XRP Ledger AMM pools and compute liquidity-provider numbers.
 
 No Apify dependency, so it can be tested on its own:
-    python3 -m src.xrpl_amm
+    XRPL_RPC_URL=https://... python3 -m src.xrpl_amm
 """
 import json
 import math
+import os
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-DEFAULT_SERVER = "https://xrplcluster.com/"
 SEC_PER_LEDGER = 3.9  # average close time, used to step back one day at a time
 XRP = {"currency": "XRP"}
 
@@ -25,7 +25,7 @@ PRESETS = {
 
 
 class XrplClient:
-    def __init__(self, url=DEFAULT_SERVER):
+    def __init__(self, url):
         self.url = url
 
     def call(self, method, params):
@@ -37,7 +37,7 @@ class XrplClient:
             try:
                 r = json.load(urllib.request.urlopen(req, timeout=30))["result"]
             except Exception as e:  # network hiccup
-                last = str(e)
+                last = type(e).__name__  # the URL can hold an API key, so never echo the full error
                 time.sleep(2 + 3 * attempt)
                 continue
             err = r.get("error")
@@ -137,6 +137,6 @@ def analyze_pool(client, name, asset, asset2, history_days=30, on_day=None):
 
 
 if __name__ == "__main__":
-    c = XrplClient()
+    c = XrplClient(os.environ["XRPL_RPC_URL"])
     out = analyze_pool(c, "XRP/RLUSD", XRP, PRESETS["XRP/RLUSD"], history_days=8)
     print(json.dumps(out, indent=2))
