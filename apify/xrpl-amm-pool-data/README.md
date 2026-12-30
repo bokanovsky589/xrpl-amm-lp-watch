@@ -31,4 +31,5 @@ The built-in server has a shared monthly quota, so a run on it reads up to 5 poo
 ## Notes
 
 - History dates are approximate (one day is stepped back as about 22,154 ledgers).
+- Volatility uses one price a day, so it and the expected impermanent loss shift with the time of day you run it (0.058 to 0.073 for XRP/RLUSD within about six hours in one check). Treat `fees_minus_expected_il_30d` as a rough guide, not an exact figure.
 - Data is educational, not investment advice. Past fees do not predict future fees.
