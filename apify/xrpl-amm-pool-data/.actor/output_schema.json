@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "XRPL AMM pool data output",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Pool results",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
