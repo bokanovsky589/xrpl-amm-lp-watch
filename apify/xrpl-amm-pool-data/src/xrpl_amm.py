@@ -7,6 +7,7 @@ import json
 import math
 import os
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -24,6 +25,10 @@ PRESETS = {
 }
 
 
+class ServerRefused(RuntimeError):
+    """The server rejected the request; asking again will not help."""
+
+
 class XrplClient:
     def __init__(self, url):
         self.url = url
@@ -33,9 +38,16 @@ class XrplClient:
         last = ""
         for attempt in range(6):
             req = urllib.request.Request(self.url, json.dumps({"method": method, "params": [params]}).encode(),
-                                         {"Content-Type": "application/json"})
+                                         {"Content-Type": "application/json", "User-Agent": "xrpl-amm-pool-data/0.1"})
             try:
                 r = json.load(urllib.request.urlopen(req, timeout=30))["result"]
+            except urllib.error.HTTPError as e:
+                body = " ".join(e.read(300).decode("utf-8", "replace").split())[:150]
+                last = f"HTTP {e.code} {body}".strip()
+                if 400 <= e.code < 500 and e.code not in (408, 429):
+                    raise ServerRefused(f"XRPL server refused {method}: {last}") from None
+                time.sleep(2 + 3 * attempt)
+                continue
             except Exception as e:  # network hiccup
                 last = type(e).__name__  # the URL can hold an API key, so never echo the full error
                 time.sleep(2 + 3 * attempt)
@@ -106,7 +118,10 @@ def analyze_pool(client, name, asset, asset2, history_days=30, on_day=None):
     today = datetime.now(timezone.utc).date()
     hist = []
     for d in range(history_days, 0, -1):
-        s = snapshot(client, asset, asset2, head - d * step)
+        try:
+            s = snapshot(client, asset, asset2, head - d * step)
+        except (ValueError, ServerRefused):  # ledger older than this server keeps
+            s = None
         if s is None:
             continue
         s["approx_date_utc"] = (today - timedelta(days=d)).isoformat()

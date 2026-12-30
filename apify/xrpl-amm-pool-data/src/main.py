@@ -4,7 +4,7 @@ import os
 
 from apify import Actor
 
-from .xrpl_amm import PRESETS, XRP, XrplClient, analyze_pool
+from .xrpl_amm import PRESETS, XRP, ServerRefused, XrplClient, analyze_pool
 
 MAX_POOLS = 20
 
@@ -48,6 +48,9 @@ async def main():
             Actor.log.info(f"Reading {name} with {days} days of history")
             try:
                 row = await asyncio.to_thread(analyze_pool, client, name, a, b, days)
+            except ServerRefused as e:  # wrong address or key: every other pool would fail the same way
+                await Actor.fail(status_message=str(e))
+                return
             except (ValueError, RuntimeError) as e:  # bad asset or server error: report, no pool-result charge
                 await Actor.push_data({"pool": name, "found": False, "error": str(e)})
                 continue
