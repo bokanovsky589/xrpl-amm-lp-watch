@@ -1,0 +1,197 @@
+{
+  "actorSpecification": 1,
+  "name": "xrpl-amm-pool-data",
+  "title": "XRPL AMM Pool Data & LP Fee APR",
+  "version": "0.1",
+  "buildTag": "latest",
+  "description": "Reserves, price, trading fee, fee APR, volatility and expected impermanent loss for XRP Ledger AMM pools, read live from the ledger.",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "dockerfile": "./Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "fields": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "pool": {
+            "type": "string",
+            "description": "Pool name, for example XRP/RLUSD"
+          },
+          "found": {
+            "type": "boolean",
+            "description": "True when the pool exists and was read"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the pool could not be read (only when found is false)"
+          },
+          "asset1": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "First asset"
+          },
+          "asset1_issuer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Issuer of the first asset, null for XRP"
+          },
+          "asset2": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Second asset"
+          },
+          "asset2_issuer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Issuer of the second asset, null for XRP"
+          },
+          "amm_account": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Ledger account of the pool"
+          },
+          "ledger_index": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Ledger the current numbers were read from"
+          },
+          "reserve1": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Pool reserve of asset1"
+          },
+          "reserve2": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Pool reserve of asset2"
+          },
+          "price_asset2_per_asset1": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Price of one asset1 in asset2"
+          },
+          "lp_tokens": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "LP tokens outstanding"
+          },
+          "trading_fee_pct": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Pool trading fee in percent"
+          },
+          "history_days_found": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Daily snapshots that could be read"
+          },
+          "fee_apr_7d": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "7-day fee APR as a fraction, 0.03 = 3%"
+          },
+          "fee_apr_30d": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "30-day fee APR as a fraction"
+          },
+          "price_volatility_annual": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Annualized price volatility as a fraction"
+          },
+          "expected_impermanent_loss_annual": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Volatility squared / 8, as a fraction"
+          },
+          "fees_minus_expected_il_30d": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "30-day fee APR minus expected impermanent loss"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How the numbers are calculated"
+          },
+          "read_at_utc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Read time in UTC"
+          }
+        },
+        "required": [
+          "pool",
+          "found"
+        ]
+      },
+      "views": {
+        "overview": {
+          "title": "Pools",
+          "transformation": {
+            "fields": [
+              "pool",
+              "price_asset2_per_asset1",
+              "reserve1",
+              "reserve2",
+              "trading_fee_pct",
+              "fee_apr_7d",
+              "fee_apr_30d",
+              "price_volatility_annual",
+              "expected_impermanent_loss_annual",
+              "fees_minus_expected_il_30d",
+              "ledger_index"
+            ]
+          },
+          "display": {
+            "component": "table"
+          }
+        }
+      }
+    }
+  }
+}

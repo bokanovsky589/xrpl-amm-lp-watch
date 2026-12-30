@@ -1,0 +1,52 @@
+{
+  "title": "XRPL AMM pool data",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "presetPools": {
+      "title": "Preset pools",
+      "type": "array",
+      "description": "XRP pools with identified token issuers.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "XRP/RLUSD",
+          "XRP/USDC",
+          "XRP/BTC (Bitstamp)",
+          "XRP/WETH (Axelar)",
+          "XRP/EVR",
+          "XRP/SOLO"
+        ]
+      },
+      "default": [
+        "XRP/RLUSD"
+      ],
+      "prefill": [
+        "XRP/RLUSD",
+        "XRP/USDC"
+      ]
+    },
+    "customPools": {
+      "title": "Custom pools",
+      "type": "array",
+      "editor": "json",
+      "description": "Any AMM pool. Assets are XRP or CURRENCY.rIssuer, e.g. {\"asset\": \"XRP\", \"asset2\": \"USD.rhub8VRN55s94qWKDv6jmDy1pUykJzF3wq\"}.",
+      "default": []
+    },
+    "historyDays": {
+      "title": "History days",
+      "type": "integer",
+      "description": "Daily snapshots to read (0-90). 30 or more gives fee_apr_30d. The built-in server reads up to 30.",
+      "default": 30,
+      "minimum": 0,
+      "maximum": 90
+    },
+    "serverUrl": {
+      "title": "XRPL JSON-RPC server",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Optional. Leave empty to use the built-in server (up to 5 pools and 30 days per run). With your own server: up to 20 pools and 90 days."
+    }
+  }
+}
