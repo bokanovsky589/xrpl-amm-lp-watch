@@ -7,6 +7,9 @@ from apify import Actor
 from .xrpl_amm import PRESETS, XRP, ServerRefused, XrplClient, analyze_pool
 
 MAX_POOLS = 20
+# The built-in server has a monthly quota shared by all users, so runs on it are smaller.
+BUILTIN_MAX_POOLS = 5
+BUILTIN_MAX_DAYS = 30
 
 
 def parse_asset(text):
@@ -32,6 +35,12 @@ async def main():
         if not server:
             await Actor.fail(status_message="No XRPL server configured. Set serverUrl.")
             return
+        max_pools = MAX_POOLS
+        if not inp.get("serverUrl"):
+            max_pools = BUILTIN_MAX_POOLS
+            if days > BUILTIN_MAX_DAYS:
+                Actor.log.warning(f"Built-in server: history is limited to {BUILTIN_MAX_DAYS} days. Set serverUrl for more.")
+                days = BUILTIN_MAX_DAYS
         client = XrplClient(server)
 
         pools = [(name, XRP, PRESETS[name]) for name in inp.get("presetPools", []) if name in PRESETS]
@@ -40,9 +49,9 @@ async def main():
             pools.append((p.get("name") or f"{p.get('asset', 'XRP')}/{p['asset2']}", a, b))
         if not pools:
             pools = [("XRP/RLUSD", XRP, PRESETS["XRP/RLUSD"])]
-        if len(pools) > MAX_POOLS:
-            Actor.log.warning(f"Only the first {MAX_POOLS} pools are read.")
-            pools = pools[:MAX_POOLS]
+        if len(pools) > max_pools:
+            Actor.log.warning(f"Only the first {max_pools} pools are read. Set serverUrl to read up to {MAX_POOLS}.")
+            pools = pools[:max_pools]
 
         for name, a, b in pools:
             Actor.log.info(f"Reading {name} with {days} days of history")

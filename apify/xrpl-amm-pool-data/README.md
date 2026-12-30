@@ -22,7 +22,11 @@ Live numbers for XRP Ledger AMM pools, read straight from the ledger with `amm_i
 
 ## Pricing
 
-Pay per event: you are charged once per pool that returns data. Pools that are not found or fail are free.
+Free. You only pay Apify's own platform usage for the run (a two-pool run used about $0.0004).
+
+## Limits
+
+The built-in server has a shared monthly quota, so a run on it reads up to 5 pools and 30 days of history. Set your own `serverUrl` to read up to 20 pools and 90 days.
 
 ## Notes
 

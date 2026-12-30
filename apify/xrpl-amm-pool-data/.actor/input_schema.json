@@ -37,7 +37,7 @@
     "historyDays": {
       "title": "History days",
       "type": "integer",
-      "description": "Daily snapshots to read (0-90). 30 or more gives fee_apr_30d.",
+      "description": "Daily snapshots to read (0-90). 30 or more gives fee_apr_30d. The built-in server reads up to 30.",
       "default": 30,
       "minimum": 0,
       "maximum": 90
@@ -46,7 +46,7 @@
       "title": "XRPL JSON-RPC server",
       "type": "string",
       "editor": "textfield",
-      "description": "Optional. Leave empty to use the built-in server."
+      "description": "Optional. Leave empty to use the built-in server (up to 5 pools and 30 days per run). With your own server: up to 20 pools and 90 days."
     }
   }
 }
